@@ -15,7 +15,7 @@ type Storage struct {
 	batches      map[int]*models.CheckBatch
 	currentID    int
 	filename     string
-	pendingTasks chan *models.CheckBatch // Канал для задач в обработке
+	pendingTasks chan *models.CheckBatch 
 }
 
 // NewStorage создает новое хранилище
@@ -23,23 +23,10 @@ func NewStorage(filename string) *Storage {
 	s := &Storage{
 		batches:      make(map[int]*models.CheckBatch),
 		filename:     filename,
-		pendingTasks: make(chan *models.CheckBatch, 100), // Буфер для задач
+		pendingTasks: make(chan *models.CheckBatch, 100), 
 	}
 	s.load()
 	return s
-}
-
-// Save сохраняет данные в файл
-func (s *Storage) Save() error {
-	s.mu.RLock()
-	defer s.mu.RUnlock()
-
-	data, err := json.MarshalIndent(s.batches, "", "  ")
-	if err != nil {
-		return err
-	}
-
-	return os.WriteFile(s.filename, data, 0644)
 }
 
 // load загружает данные из файла
@@ -47,7 +34,7 @@ func (s *Storage) load() {
 	data, err := os.ReadFile(s.filename)
 	if err != nil {
 		if os.IsNotExist(err) {
-			log.Println("Storage file not found, starting fresh")
+			log.Println("Storage file not found, creating new file")
 			return
 		}
 		log.Printf("Error loading storage: %v\n", err)
@@ -69,6 +56,19 @@ func (s *Storage) load() {
 	}
 
 	log.Printf("Loaded %d batches from storage\n", len(s.batches))
+}
+
+// Save сохраняет данные в файл
+func (s *Storage) Save() error {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+
+	data, err := json.MarshalIndent(s.batches, "", "  ")
+	if err != nil {
+		return err
+	}
+
+	return os.WriteFile(s.filename, data, 0644)
 }
 
 // AddBatch добавляет новый набор проверок
